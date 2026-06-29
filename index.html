@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منيو المطعم الذكي</title>
+    <!-- استدعاء Tailwind CSS المباشر -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط Tajawal العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen pb-12">
+
+    <!-- الهيدر العلوي -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <h1 id="restaurant-name-heading" class="text-xl font-bold text-gray-800">جاري التحميل...</h1>
+            
+            <!-- زر السلة المحدث باللون البني الفخم الجاهز -->
+            <button id="open-cart-btn" class="relative bg-stone-800 hover:bg-stone-900 text-white px-4 py-2 rounded-full flex items-center gap-2 transition shadow-sm font-bold">
+                <span>سلة الطلبات</span>
+                <span id="cart-count" class="bg-white text-stone-800 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-6">
+        <!-- البانر الترحيبي الفخم عاد هنا بتدرج لوني ساحر جاهز للمتصفح مباشرة -->
+        <div class="bg-gradient-to-r from-stone-800 to-amber-950 text-white shadow-lg rounded-2xl p-6 mb-8 transform hover:scale-[1.01] transition-transform duration-300">
+            <h2 class="text-2xl font-bold mb-2">أهلاً بك في مطعمنا! ✨</h2>
+            <p class="text-sm text-amber-100 opacity-90">تصفح المنيو الكلاسيكي الفاخر، أضف وجباتك المفضلة، وأرسل طلبك مباشرة عبر الواتساب.</p>
+        </div>
+
+        <!-- شريط البحث والتصفية -->
+        <div class="mb-8 space-y-4">
+            <input type="text" id="search-bar" placeholder="ابحث عن وجبة أو صنف معين..." class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-700 shadow-sm transition">
+            
+            <!-- الفئات ديناميكياً -->
+            <div id="categories-container" class="flex gap-2 overflow-x-auto pb-2 scrollbar-none"></div>
+        </div>
+
+        <!-- شبكة كروت الطعام -->
+        <div id="loading-indicator" class="text-center py-12">
+            <p class="text-gray-500 animate-pulse">جاري تحميل الأكلات الشهية...</p>
+        </div>
+        <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 hidden"></div>
+    </main>
+
+    <!-- السلة الجانبية (Drawer Panel) -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 overflow-hidden">
+            <div id="close-cart-bg" class="absolute inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+            <div class="pointer-events-none fixed inset-y-0 left-0 flex max-w-full pr-10">
+                <div class="pointer-events-auto w-screen max-w-md">
+                    <div class="flex h-full flex-col overflow-y-scroll bg-white shadow-xl">
+                        
+                        <div class="px-4 py-6 bg-gray-50 flex items-center justify-between border-b">
+                            <h3 class="text-lg font-bold text-gray-900">سلة التسوق</h3>
+                            <button id="close-cart-btn" class="text-gray-400 hover:text-gray-500 font-bold text-xl">✕</button>
+                        </div>
+
+                        <div class="flex-1 px-4 py-6" id="cart-items-container"></div>
+
+                        <div class="border-t border-gray-200 px-4 py-6 bg-gray-50 space-y-4">
+                            <div class="flex justify-between text-base font-bold text-gray-900">
+                                <p>الحساب الإجمالي:</p>
+                                <p class="text-amber-700 font-bold"><span id="cart-total-price">0</span> ل.س</p>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <label class="block text-xs font-bold text-gray-700">اسم العميل الكريم:</label>
+                                <input type="text" id="customer-name" placeholder="مثال: أحمد العلي" class="w-full px-3 py-2 text-sm rounded-lg border focus:outline-none focus:ring-2 focus:ring-amber-700">
+                                
+                                <label class="block text-xs font-bold text-gray-700">عنوان التوصيل بالتفصيل:</label>
+                                <textarea id="customer-address" rows="2" placeholder="مثال: مدينة الباب - شارع السنتر" class="w-full px-3 py-2 text-sm rounded-lg border focus:outline-none focus:ring-2 focus:ring-amber-700"></textarea>
+                            </div>
+
+                            <!-- زر إرسال الواتساب باللون الكلاسيكي الجاهز -->
+                            <button id="whatsapp-submit-btn" class="w-full flex items-center justify-center gap-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white px-6 py-3 text-base shadow-sm font-bold transition">
+                                <span>تأكيد الطلب وإرسال عبر واتساب</span>
+                                💬
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-12 border-t pt-4 text-center">
+        <a href="admin.html" class="text-xs text-gray-400 hover:text-amber-700 transition">إدارة المطعم والمخزون ⚙️</a>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
